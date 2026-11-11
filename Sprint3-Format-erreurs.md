@@ -130,6 +130,12 @@ Réponse intermédiaire (succès, mais action attendue) :
 | `invalid_link` | 400 | Lien inconnu, déjà utilisé ou expiré |
 | `account_not_allowed` | 403 | Lien de login pour un compte désactivé ou non vérifié |
 
+### `POST /jobs/classify` (Sprint 4)
+
+| Code | HTTP | Quand |
+|------|------|-------|
+| `model_unavailable` | 503 | Modèle non chargé ou en erreur |
+
 ---
 
 ## Étapes de mise en œuvre

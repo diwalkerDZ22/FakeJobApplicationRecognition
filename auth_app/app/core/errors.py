@@ -42,6 +42,8 @@ ERRORS: dict[str, tuple[int, str]] = {
     "email_taken": (409, "Cette adresse email est déjà utilisée."),
     "account_exists": (409, "Nom d'utilisateur ou email déjà utilisé."),
     "invalid_link": (400, "Lien invalide ou expiré."),
+    # Classification
+    "model_unavailable": (503, "Le service d'analyse est momentanément indisponible."),
 }
 
 # Codes renvoyés pour les HTTPException levées par les librairies (FastAPI, Starlette)
@@ -62,6 +64,9 @@ _VALIDATION_MESSAGES = {
     "json_invalid": "JSON invalide.",
     "string_too_short": "Trop court.",
     "string_too_long": "Trop long.",
+    "url_parsing": "URL invalide.",
+    "url_scheme": "L'URL doit commencer par http:// ou https://.",
+    "url_type": "URL invalide.",
 }
 
 
