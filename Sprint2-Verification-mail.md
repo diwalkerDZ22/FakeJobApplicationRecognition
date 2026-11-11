@@ -335,3 +335,36 @@ Librairie : `slowapi`.
 - [ ] Resend par purpose, réponses génériques
 - [ ] Rate-limit
 - [ ] Tests signup + login challenge + refresh
+
+---
+
+## Bilan du sprint (2026-11-11)
+
+### Fait
+
+- [x] `is_verified` + table `email_verifications` avec `purpose`
+- [x] Migration Alembic (users existants `is_verified=True`)
+- [x] Envoi Resend : mail signup **et** mail login
+- [x] Token hashé, usage unique, TTL selon purpose, rotation
+- [x] Register n’émet pas de JWT
+- [x] `/auth/token` n’émet pas de JWT : envoie un mail à chaque connexion (sauf `LOGIN_EMAIL_REQUIRED=false`, dev uniquement)
+- [x] `/auth/verify` active le compte (signup) ou approuve la connexion (login)
+- [x] Refresh sans nouveau mail, refusé si non vérifié ou désactivé
+- [x] Resend signup avec réponse générique
+- [x] Rate-limit (commit `db36336`)
+
+### Écarts volontaires par rapport au plan
+
+| Plan | Réalisé | Raison |
+|------|---------|--------|
+| Verify login → `TokenPair` | Verify login pose seulement `approved_at` ; la page d’origine récupère les tokens via `POST /auth/login/claim` (`attempt_id`, 2 min après approbation) | Le lien peut être ouvert sur un autre appareil : les tokens ne vont qu’à la page qui a fait la demande |
+| `user.disabled` → 400 Inactive user | 403 « Compte désactivé » | Cohérent avec les autres refus d’accès |
+| Rate-limit par username / email | Rate-limit par IP (slowapi, stockage mémoire) | Lire le corps de la requête dans `key_func` est fragile ; à revoir en prod (Redis) |
+
+### Reste à faire
+
+- [ ] **Resend down au login** : l’envoi est une `BackgroundTask`, donc `/auth/token` répond 202 même si Resend échoue. Le plan prévoyait un 503. Il faut envoyer le mail de login de façon synchrone (ou vérifier le résultat) avant de répondre.
+- [ ] **Resend par purpose** : `/auth/resend-verification` ne gère que `signup`. Pour le login, relancer `/auth/token` fait office de renvoi ; décider si une route dédiée est utile.
+- [ ] **Tests** : aucun des tests listés plus haut n’est écrit (`TestClient` demande le paquet `httpx2`).
+- [ ] **SQLite** : `.env.example` propose SQLite, qui renvoie des dates sans fuseau ; les comparaisons de `created_at` (anti-spam login et resend) peuvent planter. Postgres n’est pas concerné.
+- [ ] **Email de login plus informatif** : afficher IP / heure / navigateur pour limiter les approbations par réflexe (phishing).
