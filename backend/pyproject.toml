@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fakejob"
+version = "0.5.0"
+description = "Détection des offres d'emploi frauduleuses, sur auth-kit (authentification, rôles, journal de sécurité)."
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["fakejob*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

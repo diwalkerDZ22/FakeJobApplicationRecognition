@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FakeJob
+*.db
+node_modules/
+frontend/dist/
