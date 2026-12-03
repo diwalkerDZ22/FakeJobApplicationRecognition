@@ -1,0 +1,30 @@
+"""Réglages de l'application (sans préfixe). Ceux d'auth-kit sont lus par AuthSettings (préfixe AUTH_)."""
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AppSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    DATABASE_URL: str
+    # "require" pour Supabase, "disable" pour un PostgreSQL local (ignoré en SQLite)
+    DATABASE_SSLMODE: str | None = "require"
+    CORS_ORIGINS: list[str] = ["http://localhost:5173"]
+    LOG_LEVEL: str = "INFO"
+
+    # "console" (dev uniquement) : les mails sont écrits dans les logs au lieu d'être envoyés
+    EMAIL_BACKEND: str = "resend"
+    RESEND_API_KEY: str = ""
+    MAIL_FROM: str = "onboarding@resend.dev"
+    MAIL_FROM_NAME: str = "FakeJob Detector"
+
+    # "redis://host:6379" avec plusieurs workers ou serveurs
+    RATE_LIMIT_STORAGE_URI: str = "memory://"
+    PASSWORD_BREACH_CHECK: bool = True
+
+    # Modèle d'IA : pipeline scikit-learn enregistré avec joblib (vide : résultats aléatoires)
+    MODEL_PATH: str = ""
+    # Affiché dans chaque résultat (défaut : nom du fichier)
+    MODEL_VERSION: str = ""
+
+    # Analyses d'offres par minute et par IP
+    CLASSIFY_RATE_LIMIT: str = "30/minute"

@@ -1,0 +1,24 @@
+# auth-kit, depuis le dépôt voisin (../../auth-kit) en mode éditable.
+# Sans copie locale : "auth-kit[resend,postgres,dotenv] @ git+https://github.com/diwalkerDZ22/auth-kit.git@sprint-9-journal#subdirectory=backend"
+-e ../../auth-kit/backend[resend,postgres,dotenv]
+
+# Versions exactes, alignées sur auth-kit/backend/requirements.txt
+fastapi==0.162.0
+starlette==1.10.0
+uvicorn[standard]==0.54.0
+sqlalchemy==2.0.46
+psycopg[binary]==3.3.6
+pyjwt==2.15.1
+bcrypt==5.0.0
+python-dotenv==1.2.4
+python-multipart==0.0.33
+pydantic==2.14.2
+pydantic-settings==2.16.2
+email-validator==2.3.0
+alembic==1.20.1
+resend==2.50.1
+limits==5.8.0
+
+# Modèle d'IA (pipeline scikit-learn chargé avec joblib, voir docs/Integrer-le-modele.md)
+scikit-learn==1.9.1
+joblib==1.6.0
