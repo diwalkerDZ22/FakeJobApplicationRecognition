@@ -21,5 +21,10 @@ class AppSettings(BaseSettings):
     RATE_LIMIT_STORAGE_URI: str = "memory://"
     PASSWORD_BREACH_CHECK: bool = True
 
+    # Modèle d'IA : pipeline scikit-learn enregistré avec joblib (vide : résultats aléatoires)
+    MODEL_PATH: str = ""
+    # Affiché dans chaque résultat (défaut : nom du fichier)
+    MODEL_VERSION: str = ""
+
     # Analyses d'offres par minute et par IP
     CLASSIFY_RATE_LIMIT: str = "30/minute"

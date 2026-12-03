@@ -14,7 +14,7 @@ from auth_kit.adapters import ConsoleEmailSender, HibpBreachChecker, LimitsRateL
 from auth_kit.db import create_engine_from_url, session_dependency
 
 from fakejob.config import AppSettings
-from fakejob.jobs.classifier import Classifier, RandomClassifier
+from fakejob.jobs.classifier import Classifier, load_classifier
 from fakejob.jobs.router import build_jobs_router
 from fakejob.roles import PERMISSIONS, ROLES
 
@@ -86,7 +86,8 @@ def create_app(
     # error_scope="app" : les routes /jobs renvoient aussi les erreurs au format {"code", "message"}
     kit.install(app, error_scope="app")
     # Modèle chargé une seule fois, ici (pas à chaque requête)
-    app.include_router(build_jobs_router(kit, classifier or RandomClassifier(), app_settings.CLASSIFY_RATE_LIMIT))
+    classifier = classifier or load_classifier(app_settings.MODEL_PATH, app_settings.MODEL_VERSION or None)
+    app.include_router(build_jobs_router(kit, classifier, app_settings.CLASSIFY_RATE_LIMIT))
 
     app.state.auth_kit = kit
     app.state.engine = engine

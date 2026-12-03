@@ -3,16 +3,18 @@
 Un classifieur fournit `version` et `predict(offer) -> Prediction` (probabilité de fraude).
 classify() en tire la réponse complète : classe, confiance, niveau de risque, avertissement.
 
-Implémentation PROVISOIRE : RandomClassifier tire un score au hasard, en attendant le modèle.
-Pour brancher le vrai modèle : écrire une classe avec la même interface (chargée une fois
-au démarrage, dans create_app) et la passer à create_app(classifier=...). Si le modèle n'est
-pas chargé ou plante : lever ApiError("model_unavailable").
+- RandomClassifier : score tiré au hasard, tant qu'aucun modèle n'est fourni.
+- SklearnClassifier : pipeline scikit-learn enregistré avec joblib (MODEL_PATH dans le .env),
+  chargé une seule fois au démarrage. Voir docs/Integrer-le-modele.md.
 """
+import logging
 import random
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from fakejob.jobs.schemas import ClassificationOut, JobOfferIn
+
+logger = logging.getLogger(__name__)
 
 FRAUD_THRESHOLD = 0.5
 
@@ -48,6 +50,51 @@ class RandomClassifier:
             score=self._random.random(),
             reasons=["Résultat de démonstration tiré au hasard : le modèle d'IA n'est pas encore intégré."],
         )
+
+
+# Champs texte du jeu EMSCAD (Kaggle « Real or Fake Job Posting »), dans l'ordre de concaténation
+TEXT_FIELDS = ("title", "company_profile", "description", "requirements", "benefits")
+
+
+def offer_text(offer: JobOfferIn) -> str:
+    """Texte donné au modèle : les champs texte de l'offre, séparés par un espace.
+
+    Doit être construit EXACTEMENT comme à l'entraînement (même fonction côté notebook).
+    """
+    return " ".join(value for f in TEXT_FIELDS if (value := getattr(offer, f)))
+
+
+class SklearnClassifier:
+    """Pipeline scikit-learn (ex. TfidfVectorizer + LogisticRegression) enregistré avec joblib.dump.
+
+    Le pipeline reçoit une liste de textes (offer_text) et doit avoir predict_proba ;
+    la classe 1 (fraudulent = 1 dans EMSCAD) est la fraude.
+    """
+
+    def __init__(self, path: str, version: str | None = None):
+        import joblib   # importé ici : l'application démarre sans scikit-learn si MODEL_PATH est vide
+
+        self.pipeline = joblib.load(path)
+        if not hasattr(self.pipeline, "predict_proba"):
+            raise TypeError(f"{path} : le modèle doit avoir predict_proba (pipeline de classification)")
+        classes = list(getattr(self.pipeline, "classes_", [0, 1]))
+        if 1 not in classes:
+            raise ValueError(f"{path} : classe 1 (frauduleuse) absente, classes = {classes}")
+        self._fraud_index = classes.index(1)
+        self.version = version or path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        logger.info("Modèle chargé : %s (version %s)", path, self.version)
+
+    def predict(self, offer: JobOfferIn) -> Prediction:
+        proba = self.pipeline.predict_proba([offer_text(offer)])[0]
+        return Prediction(score=float(proba[self._fraud_index]))
+
+
+def load_classifier(model_path: str | None, model_version: str | None = None) -> Classifier:
+    """MODEL_PATH vide : classifieur aléatoire. Sinon le modèle ; un fichier invalide empêche le démarrage."""
+    if not model_path:
+        logger.warning("MODEL_PATH vide : résultats ALÉATOIRES (classifieur de démonstration)")
+        return RandomClassifier()
+    return SklearnClassifier(model_path, model_version)
 
 
 def _risk_level(score: float) -> str:

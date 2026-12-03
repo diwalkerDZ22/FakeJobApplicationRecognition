@@ -4,7 +4,7 @@ Application web sécurisée de détection des offres d'emploi frauduleuses (mini
 
 - **Authentification, MFA, RBAC, journal de sécurité** : fournis par [auth-kit](https://github.com/diwalkerDZ22/auth-kit) (branche `sprint-9-journal`). Second facteur : lien de confirmation par email (heure, IP, navigateur, « Ce n'est pas moi »).
 - **Rôles** : `user` (analyse des offres, `jobs:classify`) ; `admin` (analyse, comptes `users:manage`, journal `security:read`).
-- **Analyse** : `POST /jobs/classify` renvoie la classe prédite, la probabilité de fraude, la confiance, le niveau de risque et un avertissement. Pour l'instant le résultat est **aléatoire** (`aleatoire-v0`) : le modèle se branche dans `backend/fakejob/jobs/classifier.py` (classe avec `version` et `predict()`).
+- **Analyse** : `POST /jobs/classify` renvoie la classe prédite, la probabilité de fraude, la confiance, le niveau de risque et un avertissement. Sans modèle, le résultat est **aléatoire** (`aleatoire-v0`). Pour brancher le modèle : déposer le pipeline scikit-learn (joblib) dans `backend/models/` et renseigner `MODEL_PATH` dans `.env`. Voir **[docs/Integrer-le-modele.md](docs/Integrer-le-modele.md)**.
 
 ## Installation
 
@@ -49,4 +49,4 @@ Après un changement de l'API : `python -m fakejob.openapi ../frontend/openapi.j
 
 ## Documentation
 
-`docs/` : sprints 1 à 4 (rôles, vérification email, format d'erreur, contrat de classification). Le kit est documenté dans `auth-kit/docs/` (dont `Sprint9-Journal-de-securite.md`).
+`docs/Integrer-le-modele.md` : brancher le modèle d'IA. `docs/` : sprints 1 à 4 (rôles, vérification email, format d'erreur, contrat de classification). Le kit est documenté dans `auth-kit/docs/` (dont `Sprint9-Journal-de-securite.md`).
