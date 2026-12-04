@@ -1,0 +1,3 @@
+# Entraînement du modèle (en plus de backend/requirements.txt, qui fixe scikit-learn et joblib)
+-r ../backend/requirements.txt
+pandas==3.1.2

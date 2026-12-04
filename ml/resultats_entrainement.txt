@@ -1,0 +1,62 @@
+Sortie de ml/train_model.py (dataset Kaggle « Real / Fake Job Posting Prediction », scikit-learn 1.9.1)
+Générée le 2026-12-04 ; modèle identique à backend/models (même vocabulaire, mêmes coefficients).
+
+=== ÉTAPE 1 : CHARGEMENT DU DATASET ===
+Dataset chargé avec succès ! Nombre d'offres : 17880
+
+=== ÉTAPE 2 : PRÉPARATION ET NETTOYAGE DES DONNÉES ===
+Distribution réelle des classes retenues :
+fraudulent
+0    17014
+1      866
+Name: count, dtype: int64
+Nettoyage du texte en cours...
+
+--- VÉRIFICATION DU NETTOYAGE ---
+
+
+
+Offres contenant le mot 'nan' (avant nettoyage) : 0 sur 17880
+Offres contenant le mot 'nan' (après nettoyage) : 0 sur 17880
+
+Cases vides (NaN) par colonne d'origine :
+title                 0
+company_profile    3308
+description           1
+requirements       2696
+dtype: int64
+
+Part d'offres avec 'nan', selon la classe (0 = légitime, 1 = frauduleuse) :
+fraudulent
+0    0.0
+1    0.0
+Name: cleaned_text, dtype: float64
+
+Longueur moyenne avant : 2460 caractères
+Longueur moyenne après : 2364 caractères
+========================================
+
+=== ÉTAPE 3 : VECTORISATION (TF-IDF) ===
+
+=== ÉTAPE 4 : ENTRAÎNEMENT DU MODÈLE ===
+
+Exactitude (accuracy) : 0.9678
+
+--- Rapport de classification (précision, rappel, F1) ---
+                 precision    recall  f1-score   support
+
+   Légitime (0)     0.9934    0.9727    0.9829      3403
+Frauduleuse (1)     0.6189    0.8728    0.7242       173
+
+       accuracy                         0.9678      3576
+      macro avg     0.8061    0.9228    0.8536      3576
+   weighted avg     0.9753    0.9678    0.9704      3576
+
+--- Matrice de confusion (lignes : réel, colonnes : prédit) ---
+        prédit 0  prédit 1
+réel 0      3310        93
+réel 1        22       151
+
+=== ÉTAPE 5 : SAUVEGARDE DES ARTEFACTS ===
+
+Succès ! 'model.pkl' et 'vectorizer.pkl' ont été générés sur l'ensemble du dataset.
