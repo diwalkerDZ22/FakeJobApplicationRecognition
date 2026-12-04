@@ -34,15 +34,35 @@ def _configure_logging(level: str) -> None:
             logger.addHandler(handler)
 
 
+class FallbackEmailSender:
+    """DEV / DÉMO UNIQUEMENT (EMAIL_BACKEND=resend-console) : envoie par le premier expéditeur,
+    et si l'envoi échoue (ex. Resend en mode test refuse une autre adresse que celle du compte),
+    écrit le mail dans les logs du backend, lien compris."""
+
+    def __init__(self, primary, fallback):
+        self.primary, self.fallback = primary, fallback
+
+    def send(self, message) -> bool:
+        try:
+            if self.primary.send(message):
+                return True
+        except Exception:
+            logging.getLogger(__name__).warning("Envoi refusé pour un mail %s : lien écrit dans les logs", message.purpose)
+        return self.fallback.send(message)
+
+
 def build_kit(app_settings: AppSettings, auth_settings: AuthSettings, get_db, email=None, rate_limiter=None) -> AuthKit:
     if email is None:
+        resend = lambda: ResendEmailSender(   # noqa: E731
+            app_settings.RESEND_API_KEY,
+            f"{app_settings.MAIL_FROM_NAME} <{app_settings.MAIL_FROM}>",
+        )
         if app_settings.EMAIL_BACKEND == "console":
             email = ConsoleEmailSender()
+        elif app_settings.EMAIL_BACKEND == "resend-console":
+            email = FallbackEmailSender(resend(), ConsoleEmailSender())
         else:
-            email = ResendEmailSender(
-                app_settings.RESEND_API_KEY,
-                f"{app_settings.MAIL_FROM_NAME} <{app_settings.MAIL_FROM}>",
-            )
+            email = resend()
     return AuthKit(
         settings=auth_settings,
         get_db=get_db,

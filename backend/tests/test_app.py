@@ -55,3 +55,21 @@ def test_cli_create_user(tmp_path, monkeypatch, capsys):
     assert cli.main(["--env-file", str(env), "create-user", "demo", "autre@example.com"]) == 1
     assert cli.main(["--env-file", str(env), "create-user", "x", "x@example.com", "--role", "chef"]) == 1
     assert cli.main(["--env-file", str(env), "promote", "demo"]) == 0
+
+
+def test_fallback_email_vers_les_logs():
+    from auth_kit.adapters import MemoryEmailSender
+    from auth_kit.ports import EmailMessage
+
+    from fakejob.main import FallbackEmailSender
+
+    class Refuse:
+        def send(self, message):
+            raise RuntimeError("Resend : adresse non autorisée en mode test")
+
+    logs = MemoryEmailSender()
+    message = EmailMessage(to="demo@example.com", subject="s", text="t", html="h", purpose="login")
+    assert FallbackEmailSender(Refuse(), logs).send(message) is True
+    assert logs.outbox == [message]
+    ok, autre = MemoryEmailSender(), MemoryEmailSender()
+    assert FallbackEmailSender(ok, autre).send(message) and ok.outbox == [message] and autre.outbox == []
