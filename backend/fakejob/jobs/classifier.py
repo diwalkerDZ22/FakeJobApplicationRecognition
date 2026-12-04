@@ -4,8 +4,8 @@ Un classifieur fournit `version` et `predict(offer) -> Prediction` (probabilité
 classify() en tire la réponse complète : classe, confiance, niveau de risque, avertissement.
 
 - RandomClassifier : score tiré au hasard, tant qu'aucun modèle n'est fourni.
-- SklearnClassifier : pipeline scikit-learn enregistré avec joblib (MODEL_PATH dans le .env),
-  chargé une seule fois au démarrage. Voir docs/Integrer-le-modele.md.
+- SklearnClassifier : modèle scikit-learn enregistré avec joblib (MODEL_PATH, VECTORIZER_PATH
+  dans le .env), chargé une seule fois au démarrage. Voir docs/Integrer-le-modele.md.
 """
 import logging
 import random
@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from fakejob.jobs.schemas import ClassificationOut, JobOfferIn
+from fakejob.jobs.text import clean_text, offer_text
 
 logger = logging.getLogger(__name__)
 
@@ -52,32 +53,26 @@ class RandomClassifier:
         )
 
 
-# Champs texte du jeu EMSCAD (Kaggle « Real or Fake Job Posting »), dans l'ordre de concaténation
-TEXT_FIELDS = ("title", "company_profile", "description", "requirements", "benefits")
-
-
-def offer_text(offer: JobOfferIn) -> str:
-    """Texte donné au modèle : les champs texte de l'offre, séparés par un espace.
-
-    Doit être construit EXACTEMENT comme à l'entraînement (même fonction côté notebook).
-    """
-    return " ".join(value for f in TEXT_FIELDS if (value := getattr(offer, f)))
-
-
 class SklearnClassifier:
-    """Pipeline scikit-learn (ex. TfidfVectorizer + LogisticRegression) enregistré avec joblib.dump.
+    """Modèle scikit-learn chargé avec joblib, sous l'une des deux formes :
 
-    Le pipeline reçoit une liste de textes (offer_text) et doit avoir predict_proba ;
-    la classe 1 (fraudulent = 1 dans EMSCAD) est la fraude.
+    - MODEL_PATH seul : un Pipeline complet (vectoriseur + classifieur) qui reçoit le texte brut ;
+    - MODEL_PATH + VECTORIZER_PATH : classifieur et TfidfVectorizer séparés (modèle de Walid,
+      ml/train_model.py). Le texte passe alors par clean_text(), comme à l'entraînement.
+
+    predict_proba obligatoire ; la classe 1 (fraudulent = 1 dans EMSCAD) est la fraude.
     """
 
-    def __init__(self, path: str, version: str | None = None):
+    def __init__(self, path: str, version: str | None = None, vectorizer_path: str | None = None):
         import joblib   # importé ici : l'application démarre sans scikit-learn si MODEL_PATH est vide
 
-        self.pipeline = joblib.load(path)
-        if not hasattr(self.pipeline, "predict_proba"):
-            raise TypeError(f"{path} : le modèle doit avoir predict_proba (pipeline de classification)")
-        classes = list(getattr(self.pipeline, "classes_", [0, 1]))
+        self.model = joblib.load(path)
+        self.vectorizer = joblib.load(vectorizer_path) if vectorizer_path else None
+        if not hasattr(self.model, "predict_proba"):
+            raise TypeError(f"{path} : le modèle doit avoir predict_proba (classifieur probabiliste)")
+        if self.vectorizer is not None and not hasattr(self.vectorizer, "transform"):
+            raise TypeError(f"{vectorizer_path} : le vectoriseur doit avoir transform")
+        classes = list(getattr(self.model, "classes_", [0, 1]))
         if 1 not in classes:
             raise ValueError(f"{path} : classe 1 (frauduleuse) absente, classes = {classes}")
         self._fraud_index = classes.index(1)
@@ -85,16 +80,23 @@ class SklearnClassifier:
         logger.info("Modèle chargé : %s (version %s)", path, self.version)
 
     def predict(self, offer: JobOfferIn) -> Prediction:
-        proba = self.pipeline.predict_proba([offer_text(offer)])[0]
+        text = offer_text(offer)
+        if self.vectorizer is not None:
+            features = self.vectorizer.transform([clean_text(text)])
+        else:
+            features = [text]
+        proba = self.model.predict_proba(features)[0]
         return Prediction(score=float(proba[self._fraud_index]))
 
 
-def load_classifier(model_path: str | None, model_version: str | None = None) -> Classifier:
+def load_classifier(
+    model_path: str | None, model_version: str | None = None, vectorizer_path: str | None = None,
+) -> Classifier:
     """MODEL_PATH vide : classifieur aléatoire. Sinon le modèle ; un fichier invalide empêche le démarrage."""
     if not model_path:
         logger.warning("MODEL_PATH vide : résultats ALÉATOIRES (classifieur de démonstration)")
         return RandomClassifier()
-    return SklearnClassifier(model_path, model_version)
+    return SklearnClassifier(model_path, model_version, vectorizer_path or None)
 
 
 def _risk_level(score: float) -> str:

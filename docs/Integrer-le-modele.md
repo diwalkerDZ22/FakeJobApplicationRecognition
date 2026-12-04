@@ -1,12 +1,26 @@
 # Intégrer le modèle d'IA
 
-L'application est prête : il suffit de lui donner un **pipeline scikit-learn enregistré avec joblib**. Sans modèle, `POST /jobs/classify` renvoie un résultat aléatoire (`model_version = "aleatoire-v0"`).
+## Modèle en place (tfidf-logreg-v1)
+
+Le modèle de Walid est branché : `backend/models/model.pkl` (régression logistique, `class_weight="balanced"`) et `backend/models/vectorizer.pkl` (TF-IDF, 5 000 termes), entraînés par `ml/train_model.py`.
+
+```
+MODEL_PATH=models/model.pkl
+VECTORIZER_PATH=models/vectorizer.pkl
+MODEL_VERSION=tfidf-logreg-v1
+```
+
+Le texte de l'offre (`title`, `company_profile`, `description`, `requirements`) est préparé par `backend/fakejob/jobs/text.py` (`offer_text`, `clean_text`), **importé aussi par `ml/train_model.py`** : entraînement et application ne peuvent pas diverger. Pour réentraîner : placer le dataset dans `ml/data/fake_job_postings.csv`, puis `cd ml && python train_model.py` (écrit directement dans `backend/models/`) ; `python try_model.py` essaie le modèle sur cinq offres types.
+
+Sans `MODEL_PATH`, `POST /jobs/classify` renvoie un résultat aléatoire (`model_version = "aleatoire-v0"`).
+
+## Autre forme acceptée : un pipeline unique
 
 ## Ce que l'application attend
 
 | Exigence | Détail |
 |----------|--------|
-| Format | Un **seul** objet scikit-learn (`Pipeline` : vectoriseur + classifieur) sauvé avec `joblib.dump` |
+| Format | Un `Pipeline` (vectoriseur + classifieur) sauvé avec `joblib.dump`, `VECTORIZER_PATH` vide ; ou classifieur + vectoriseur séparés (forme actuelle) |
 | Entrée | Une liste de **textes bruts** : le pipeline fait lui-même le nettoyage et la vectorisation (TF-IDF) |
 | Sortie | `predict_proba` disponible, classes `0` (réelle) et `1` (frauduleuse), comme la colonne `fraudulent` du dataset |
 | Texte | Construit par `offer_text()` (`backend/fakejob/jobs/classifier.py`) : `title`, `company_profile`, `description`, `requirements`, `benefits` joints par un espace, champs vides ignorés. **Construire le texte d'entraînement de la même façon.** |

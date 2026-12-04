@@ -86,7 +86,7 @@ def create_app(
     # error_scope="app" : les routes /jobs renvoient aussi les erreurs au format {"code", "message"}
     kit.install(app, error_scope="app")
     # Modèle chargé une seule fois, ici (pas à chaque requête)
-    classifier = classifier or load_classifier(app_settings.MODEL_PATH, app_settings.MODEL_VERSION or None)
+    classifier = classifier or load_classifier(app_settings.MODEL_PATH, app_settings.MODEL_VERSION or None, app_settings.VECTORIZER_PATH)
     app.include_router(build_jobs_router(kit, classifier, app_settings.CLASSIFY_RATE_LIMIT))
 
     app.state.auth_kit = kit

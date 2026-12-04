@@ -2,9 +2,9 @@
 
 Application web sécurisée de détection des offres d'emploi frauduleuses (mini-projet de sécurité logicielle, sujet 12).
 
-- **Authentification, MFA, RBAC, journal de sécurité** : fournis par [auth-kit](https://github.com/diwalkerDZ22/auth-kit) (branche `sprint-9-journal`). Second facteur : lien de confirmation par email (heure, IP, navigateur, « Ce n'est pas moi »).
+- **Authentification, MFA, RBAC, journal de sécurité** : fournis par [auth-kit](https://github.com/diwalkerDZ22/auth-kit) (branche `main`). Second facteur : lien de confirmation par email (heure, IP, navigateur, « Ce n'est pas moi »).
 - **Rôles** : `user` (analyse des offres, `jobs:classify`) ; `admin` (analyse, comptes `users:manage`, journal `security:read`).
-- **Analyse** : `POST /jobs/classify` renvoie la classe prédite, la probabilité de fraude, la confiance, le niveau de risque et un avertissement. Sans modèle, le résultat est **aléatoire** (`aleatoire-v0`). Pour brancher le modèle : déposer le pipeline scikit-learn (joblib) dans `backend/models/` et renseigner `MODEL_PATH` dans `.env`. Voir **[docs/Integrer-le-modele.md](docs/Integrer-le-modele.md)**.
+- **Analyse** : `POST /jobs/classify` renvoie la classe prédite, la probabilité de fraude, la confiance, le niveau de risque et un avertissement. Modèle : TF-IDF + régression logistique pondérée (`backend/models/`, entraîné par `ml/train_model.py`), activé par `MODEL_PATH` / `VECTORIZER_PATH` dans `.env` ; sans eux, résultat aléatoire. Voir **[docs/Integrer-le-modele.md](docs/Integrer-le-modele.md)**.
 
 ## Installation
 
@@ -12,7 +12,7 @@ auth-kit doit être cloné **à côté** de ce dépôt :
 
 ```
 GitHub/
-  auth-kit/                       (branche sprint-9-journal)
+  auth-kit/                       (branche main)
   FakeJobApplicationRecognition/
 ```
 

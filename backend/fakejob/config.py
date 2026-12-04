@@ -21,8 +21,10 @@ class AppSettings(BaseSettings):
     RATE_LIMIT_STORAGE_URI: str = "memory://"
     PASSWORD_BREACH_CHECK: bool = True
 
-    # Modèle d'IA : pipeline scikit-learn enregistré avec joblib (vide : résultats aléatoires)
+    # Modèle d'IA scikit-learn (joblib), chemins relatifs au dossier backend/ (vide : résultats aléatoires)
     MODEL_PATH: str = ""
+    # Vectoriseur TF-IDF séparé du modèle (vide : MODEL_PATH est un Pipeline complet)
+    VECTORIZER_PATH: str = ""
     # Affiché dans chaque résultat (défaut : nom du fichier)
     MODEL_VERSION: str = ""
 
