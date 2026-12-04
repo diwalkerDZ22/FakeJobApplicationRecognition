@@ -34,3 +34,24 @@ def test_contrat_openapi_a_jour():
 
     path = Path(__file__).resolve().parents[2] / "frontend" / "openapi.json"
     assert path.read_text(encoding="utf-8") == dump(build_openapi()), "contrat périmé : régénérer openapi.json et api.gen.ts"
+
+
+def test_cli_create_user(tmp_path, monkeypatch, capsys):
+    """Commandes de démo sur une base SQLite neuve."""
+    from auth_kit.models import Base
+    from auth_kit.db import create_engine_from_url
+
+    from fakejob import cli
+
+    db_url = f"sqlite:///{tmp_path / 'cli.db'}"
+    Base.metadata.create_all(create_engine_from_url(db_url))
+    env = tmp_path / ".env"
+    env.write_text(f"DATABASE_URL={db_url}\nAUTH_SECRET_KEY={'k' * 40}\nEMAIL_BACKEND=console\n", encoding="utf-8")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    assert cli.main(["--env-file", str(env), "seed-roles"]) == 0
+    assert cli.main(["--env-file", str(env), "create-user", "demo", "demo@example.com"]) == 0
+    assert "Mot de passe" in capsys.readouterr().out
+    assert cli.main(["--env-file", str(env), "create-user", "demo", "autre@example.com"]) == 1
+    assert cli.main(["--env-file", str(env), "create-user", "x", "x@example.com", "--role", "chef"]) == 1
+    assert cli.main(["--env-file", str(env), "promote", "demo"]) == 0

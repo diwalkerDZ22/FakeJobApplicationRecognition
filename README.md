@@ -29,6 +29,9 @@ python -m uvicorn --factory fakejob.main:create_app --reload   # http://127.0.0.
 ```
 
 Premier administrateur : s'inscrire, puis `python -m fakejob.cli promote <username>`.
+Compte de démonstration (vérifié, mot de passe généré et affiché) : `python -m fakejob.cli create-user demo demo@example.com --role user`.
+
+Emails : `EMAIL_BACKEND=console` écrit les liens dans les logs du backend ; `resend` les envoie (avec l'expéditeur de test `onboarding@resend.dev`, uniquement à l'adresse du compte Resend). Supabase : utiliser l'URL du **Session pooler** (`aws-1-<région>.pooler.supabase.com`), l'hôte direct `db.<ref>.supabase.co` est IPv6 seulement.
 
 ### Frontend
 

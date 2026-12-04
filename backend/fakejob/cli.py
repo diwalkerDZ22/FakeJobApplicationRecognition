@@ -2,11 +2,13 @@
 
     python -m fakejob.cli seed-roles              # rôles user / admin et leurs permissions
     python -m fakejob.cli promote <username>      # donne le rôle admin (premier administrateur)
+    python -m fakejob.cli create-user <username> <email> [--role user]   # compte vérifié, mot de passe généré
     python -m fakejob.cli cleanup                 # liens, sessions et journal périmés (à planifier)
 
 Base : DATABASE_URL (variable ou .env du dossier courant).
 """
 import argparse
+import secrets
 import sys
 
 from sqlalchemy.orm import sessionmaker
@@ -15,6 +17,7 @@ from auth_kit import AuthSettings
 from auth_kit.adapters import ConsoleEmailSender, NoRateLimiter
 from auth_kit.db import create_engine_from_url
 from auth_kit.models import Role, User
+from auth_kit.services.accounts import create_user, get_user_by_email, get_user_by_username
 
 from fakejob.config import AppSettings
 from fakejob.main import build_kit
@@ -37,6 +40,10 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("seed-roles", help="crée / synchronise les rôles et permissions")
     promote = commands.add_parser("promote", help="donne le rôle admin à un compte")
     promote.add_argument("username")
+    create = commands.add_parser("create-user", help="crée un compte vérifié (démo), mot de passe généré")
+    create.add_argument("username")
+    create.add_argument("email")
+    create.add_argument("--role", default="user")
     commands.add_parser("cleanup", help="supprime les liens, sessions et événements périmés")
     args = parser.parse_args(argv)
 
@@ -55,6 +62,16 @@ def main(argv: list[str] | None = None) -> int:
             user.token_version = (user.token_version or 0) + 1   # nouveaux droits à la prochaine connexion
             db.commit()
             print(f"{user.username} est maintenant administrateur (reconnexion nécessaire).")
+        elif args.command == "create-user":
+            if get_user_by_username(db, args.username) or get_user_by_email(db, args.email):
+                print("Username ou email déjà utilisé.", file=sys.stderr)
+                return 1
+            if args.role not in kit.ctx.roles:
+                print(f"Rôle inconnu : {args.role} (disponibles : {', '.join(kit.ctx.roles)})", file=sys.stderr)
+                return 1
+            password = secrets.token_urlsafe(12)
+            create_user(db, username=args.username, email=args.email, password=password, role=args.role, verified=True)
+            print(f"Compte {args.username} ({args.role}) créé. Mot de passe : {password}")
         elif args.command == "cleanup":
             links, sessions = kit.cleanup(db)
             events = kit.cleanup_security_events(db)
