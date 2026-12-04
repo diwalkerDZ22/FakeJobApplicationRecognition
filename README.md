@@ -52,4 +52,4 @@ Après un changement de l'API : `python -m fakejob.openapi ../frontend/openapi.j
 
 ## Documentation
 
-`docs/Integrer-le-modele.md` : brancher le modèle d'IA. `docs/` : sprints 1 à 4 (rôles, vérification email, format d'erreur, contrat de classification). Le kit est documenté dans `auth-kit/docs/` (dont `Sprint9-Journal-de-securite.md`).
+`docs/Integrer-le-modele.md` : brancher le modèle d'IA. `docs/Deploiement.md` : image Docker et hébergement Render (branche `deploiement`). `docs/` : sprints 1 à 4 (rôles, vérification email, format d'erreur, contrat de classification). Le kit est documenté dans `auth-kit/docs/` (dont `Sprint9-Journal-de-securite.md`).

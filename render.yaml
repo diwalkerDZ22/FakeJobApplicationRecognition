@@ -1,0 +1,26 @@
+# Blueprint Render : New > Blueprint, puis choisir ce dépôt (branche deploiement).
+# Les variables "sync: false" se saisissent dans le tableau de bord (jamais dans le dépôt).
+services:
+  - type: web
+    name: fakejob
+    runtime: docker
+    plan: free
+    region: frankfurt            # même région que la base Supabase (eu-central-1)
+    branch: deploiement
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/auth/config
+    envVars:
+      - key: DATABASE_URL        # Supabase, Session pooler : postgresql://postgres.<ref>:<mdp>@aws-1-eu-central-1.pooler.supabase.com:5432/postgres
+        sync: false
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM           # no-reply@<domaine vérifié dans Resend>
+        sync: false
+      - key: AUTH_FRONTEND_VERIFY_URL   # https://<adresse du service>/verify-email
+        sync: false
+      - key: AUTH_FRONTEND_RESET_URL    # https://<adresse du service>/reset-password
+        sync: false
+      - key: GITHUB_TOKEN        # lecture du dépôt privé auth-kit pendant le build (inutile s'il est public)
+        sync: false
