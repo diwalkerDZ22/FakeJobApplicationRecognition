@@ -12,7 +12,7 @@ class AppSettings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
     # "console" (dev uniquement) : les mails sont écrits dans les logs au lieu d'être envoyés
-    # "resend-console" (dev / démo) : Resend, et les logs pour les adresses que Resend refuse
+    # "resend-console" (dev / démo) : chaque lien dans les logs ET par Resend quand il l'accepte
     EMAIL_BACKEND: str = "resend"
     RESEND_API_KEY: str = ""
     MAIL_FROM: str = "onboarding@resend.dev"

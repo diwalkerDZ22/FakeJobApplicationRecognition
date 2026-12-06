@@ -34,21 +34,23 @@ def _configure_logging(level: str) -> None:
             logger.addHandler(handler)
 
 
-class FallbackEmailSender:
-    """DEV / DÉMO UNIQUEMENT (EMAIL_BACKEND=resend-console) : envoie par le premier expéditeur,
-    et si l'envoi échoue (ex. Resend en mode test refuse une autre adresse que celle du compte),
-    écrit le mail dans les logs du backend, lien compris."""
+class DemoEmailSender:
+    """DEV / DÉMO UNIQUEMENT (EMAIL_BACKEND=resend-console) : chaque mail est écrit dans les logs
+    du backend (lien compris) ET envoyé par Resend quand Resend l'accepte (en mode test, seulement
+    l'adresse du compte Resend). L'envoi réussit si l'un des deux a marché."""
 
-    def __init__(self, primary, fallback):
-        self.primary, self.fallback = primary, fallback
+    def __init__(self, mailer, console):
+        self.mailer, self.console = mailer, console
 
     def send(self, message) -> bool:
+        logged = self.console.send(message)
         try:
-            if self.primary.send(message):
-                return True
+            sent = bool(self.mailer.send(message))
         except Exception:
-            logging.getLogger(__name__).warning("Envoi refusé pour un mail %s : lien écrit dans les logs", message.purpose)
-        return self.fallback.send(message)
+            sent = False
+        if not sent:
+            logging.getLogger(__name__).warning("Mail %s non envoyé par Resend : utiliser le lien ci-dessus", message.purpose)
+        return sent or logged
 
 
 def build_kit(app_settings: AppSettings, auth_settings: AuthSettings, get_db, email=None, rate_limiter=None) -> AuthKit:
@@ -60,7 +62,7 @@ def build_kit(app_settings: AppSettings, auth_settings: AuthSettings, get_db, em
         if app_settings.EMAIL_BACKEND == "console":
             email = ConsoleEmailSender()
         elif app_settings.EMAIL_BACKEND == "resend-console":
-            email = FallbackEmailSender(resend(), ConsoleEmailSender())
+            email = DemoEmailSender(resend(), ConsoleEmailSender())
         else:
             email = resend()
     return AuthKit(

@@ -57,19 +57,21 @@ def test_cli_create_user(tmp_path, monkeypatch, capsys):
     assert cli.main(["--env-file", str(env), "promote", "demo"]) == 0
 
 
-def test_fallback_email_vers_les_logs():
+def test_emails_de_demo_logs_et_resend():
     from auth_kit.adapters import MemoryEmailSender
     from auth_kit.ports import EmailMessage
 
-    from fakejob.main import FallbackEmailSender
+    from fakejob.main import DemoEmailSender
 
     class Refuse:
         def send(self, message):
             raise RuntimeError("Resend : adresse non autorisée en mode test")
 
-    logs = MemoryEmailSender()
     message = EmailMessage(to="demo@example.com", subject="s", text="t", html="h", purpose="login")
-    assert FallbackEmailSender(Refuse(), logs).send(message) is True
-    assert logs.outbox == [message]
-    ok, autre = MemoryEmailSender(), MemoryEmailSender()
-    assert FallbackEmailSender(ok, autre).send(message) and ok.outbox == [message] and autre.outbox == []
+    # Resend refuse : le lien est quand même dans les logs, l'envoi compte comme réussi
+    logs = MemoryEmailSender()
+    assert DemoEmailSender(Refuse(), logs).send(message) is True and logs.outbox == [message]
+    # Resend accepte : le mail part ET le lien est dans les logs
+    mail, logs = MemoryEmailSender(), MemoryEmailSender()
+    assert DemoEmailSender(mail, logs).send(message) is True
+    assert mail.outbox == [message] and logs.outbox == [message]
