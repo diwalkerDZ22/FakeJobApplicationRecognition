@@ -47,8 +47,8 @@ La base PostgreSQL (Supabase) est **partagée** avec FakeJob : même `DATABASE_U
 |-----------|-------|
 | `alembic upgrade head` | `15113d760132` → `d6a33616f033` : colonne `users.token_version` (entier, défaut 0) ; contrainte `ck_email_verifications_purpose` étendue à `reset` |
 | `python scripts/seed_roles.py` | `user` : aucune permission ; `admin` : `users:manage`. La permission `jobs:classify` reste en base mais n’est plus liée à aucun rôle |
-| Compte `usertest` (id 12, dhiawalker@gmail.com) | Passé en rôle `admin`, `is_verified = true`, `token_version` incrémenté. C’est le compte admin de test : son adresse est la seule à laquelle Resend envoie en dev |
-| Compte `dhia` (id 11, dhia@gmail.com) | Inchangé : déjà `admin`, mais son adresse ne reçoit pas les mails Resend en dev (connexion impossible avec `LOGIN_EMAIL_REQUIRED=true`) |
+| Compte `usertest` (id 12, adresse du compte Resend) | Passé en rôle `admin`, `is_verified = true`, `token_version` incrémenté. C’est le compte admin de test : son adresse est la seule à laquelle Resend envoie en dev |
+| Compte `dhia` (id 11) | Inchangé : déjà `admin`, mais son adresse ne reçoit pas les mails Resend en dev (connexion impossible avec `LOGIN_EMAIL_REQUIRED=true`) |
 
 Conséquences :
 
