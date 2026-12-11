@@ -10,6 +10,8 @@ class AppSettings(BaseSettings):
     DATABASE_SSLMODE: str | None = "require"
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
     LOG_LEVEL: str = "INFO"
+    # Swagger (/docs) et le schéma OpenAPI : à désactiver en production
+    API_DOCS: bool = True
 
     # "console" (dev uniquement) : les mails sont écrits dans les logs au lieu d'être envoyés
     # "resend-console" (dev / démo) : chaque lien dans les logs ET par Resend quand il l'accepte

@@ -222,6 +222,9 @@ __marimo__/
 # FakeJob
 *.db
 node_modules/
-frontend/dist/
 ml/data/
 .ipynb_checkpoints/
+# Frontend compilé : versionné, pour lancer l'application sans Node.js
+!frontend/dist/
+# Mots de passe des comptes de démonstration (générés par installer.py)
+comptes_demo.txt

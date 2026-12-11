@@ -1,6 +1,6 @@
-# auth-kit, depuis le dépôt voisin (../../auth-kit) en mode éditable.
+# auth-kit, intégré au dépôt (dossier auth-kit/), en mode éditable.
 # Sans copie locale : "auth-kit[resend,postgres,dotenv] @ git+https://github.com/diwalkerDZ22/auth-kit.git@main#subdirectory=backend"
--e ../../auth-kit/backend[resend,postgres,dotenv]
+-e ../auth-kit/backend[resend,postgres,dotenv]
 
 # Versions exactes, alignées sur auth-kit/backend/requirements.txt
 fastapi==0.162.0

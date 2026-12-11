@@ -1,0 +1,1 @@
+import{F as e,N as t,b as n}from"./components-WqNUddqY.js";var r=e(t(),1);function i(){let[e,t]=n(),[i]=(0,r.useState)(()=>{let t=e.get(`type`);return{token:e.get(`token`),type:t===`signup`||t===`login`?t:null}});return(0,r.useEffect)(()=>{i.token&&t(e=>{let t=new URLSearchParams(e);return t.delete(`token`),t},{replace:!0})},[i.token,t]),i}export{i as t};

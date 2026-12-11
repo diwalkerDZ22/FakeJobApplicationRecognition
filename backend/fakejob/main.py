@@ -95,7 +95,14 @@ def create_app(
     get_db = session_dependency(sessionmaker(bind=engine, autoflush=False))
     kit = build_kit(app_settings, auth_settings, get_db, email=email, rate_limiter=rate_limiter)
 
-    app = FastAPI(title=auth_settings.app_name, description="Détection des offres d'emploi frauduleuses.")
+    docs = app_settings.API_DOCS
+    app = FastAPI(
+        title=auth_settings.app_name,
+        description="Détection des offres d'emploi frauduleuses.",
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
+    )
     # Frontend sur une autre origine que l'API : son origine dans CORS_ORIGINS, et le header CSRF
     # autorisé, sinon /auth/refresh et /auth/logout échouent au preflight.
     app.add_middleware(
